@@ -1,0 +1,17 @@
+model:
+  checkpoint: "yolo26n.pt"
+  tracker: "bytetrack.yaml"
+  confidence_threshold: 0.40
+  image_size: 640
+  device: "auto"   # Use CUDA when PyTorch reports it is available; otherwise CPU.
+  classes:
+    person: 0
+    bicycle: 1
+    car: 2
+    motorcycle: 3
+    bus: 5
+    truck: 7
+tracking:
+  confirmation_observations: 5
+  history_seconds: 2.0
+  stale_after_seconds: 0.50

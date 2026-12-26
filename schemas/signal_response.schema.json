@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Signal Response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "event_id",
+    "status",
+    "reason_code",
+    "phase_before",
+    "phase_after",
+    "simulation_time_s"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ACCEPTED",
+        "QUEUED",
+        "REJECTED",
+        "EXECUTED"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "phase_before": {
+      "type": "string"
+    },
+    "phase_after": {
+      "type": "string"
+    },
+    "simulation_time_s": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

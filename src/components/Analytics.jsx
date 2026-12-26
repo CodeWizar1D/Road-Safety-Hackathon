@@ -29,6 +29,7 @@ export default function Analytics({ snap }) {
   const maxH = Math.max(...HOURS)
   return (
     <div className="space-y-4">
+      <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-xs text-sky-200">Illustrative sample analytics only. These values are hard-coded demonstration data, not observations from a real road or trained AI model.</div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           ['Conflicts (last 30 days)', '123', 'text-red-400'],

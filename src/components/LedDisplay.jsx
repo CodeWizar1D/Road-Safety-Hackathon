@@ -18,9 +18,9 @@ export default function LedDisplay({ snap }) {
   return (
     <section className="card p-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Roadside LED warnings</h2>
+        <h2 className="font-semibold">LED warning preview</h2>
         <span className="text-xs text-emerald-300 flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> ESP32 linked
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Browser simulation only
         </span>
       </div>
 
@@ -35,7 +35,7 @@ export default function LedDisplay({ snap }) {
       </div>
 
       <div className="mt-3 rounded-lg bg-black/50 border border-slate-800 p-2 font-mono text-[11px] leading-5 text-emerald-400/90 h-[110px] overflow-hidden">
-        <p className="text-slate-500">$ esp32 serial monitor</p>
+        <p className="text-slate-500">$ simulated device log (not connected)</p>
         {snap.serial.length === 0 && <p className="text-slate-600">&gt; waiting for events…</p>}
         {snap.serial.slice(0, 4).map((s) => (
           <p key={s.id}>&gt; {s.text}</p>

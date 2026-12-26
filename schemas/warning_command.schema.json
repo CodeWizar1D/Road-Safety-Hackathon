@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Warning Command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "event_id",
+    "command",
+    "risk_level",
+    "approach",
+    "display_text",
+    "duration_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "message_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "command": {
+      "enum": [
+        "DISPLAY_WARNING",
+        "CLEAR_WARNING"
+      ]
+    },
+    "risk_level": {
+      "enum": [
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "approach": {
+      "enum": [
+        "NORTH",
+        "SOUTH",
+        "EAST",
+        "WEST",
+        "UNKNOWN"
+      ]
+    },
+    "display_text": {
+      "type": "string",
+      "maxLength": 48
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000
+    }
+  }
+}

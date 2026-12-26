@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Risk Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "session_id",
+    "source_id",
+    "timestamp_utc",
+    "video_time_s",
+    "conflict_zone_id",
+    "track_ids",
+    "class_names",
+    "risk_level",
+    "risk_confidence",
+    "reason_codes",
+    "calibration_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "video_time_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "conflict_zone_id": {
+      "type": "string"
+    },
+    "track_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "class_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "risk_level": {
+      "enum": [
+        "ELEVATED",
+        "HIGH",
+        "CRITICAL",
+        "UNKNOWN"
+      ]
+    },
+    "risk_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "occupancy_overlap_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "earliest_entry_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "ttc_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "pet_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "calibration_status": {
+      "enum": [
+        "VALID",
+        "NOT_CONFIGURED",
+        "INVALID"
+      ]
+    }
+  }
+}

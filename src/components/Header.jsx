@@ -1,9 +1,9 @@
 const TABS = [
-  { id: 'live', label: 'Live Monitor' },
+  { id: 'live', label: 'Intersection Demo' },
   { id: 'analytics', label: 'Safety Analytics' },
 ]
 
-const PILLS = ['Camera', 'YOLO', 'ByteTrack', 'ESP32', 'SUMO']
+const PILLS = ['Camera input (planned)', 'YOLO (planned)', 'Tracking (planned)', 'ESP32 (planned)', 'SUMO (offline research)']
 
 export default function Header({ tab, setTab }) {
   return (
@@ -40,12 +40,12 @@ export default function Header({ tab, setTab }) {
         <div className="ml-auto hidden md:flex items-center gap-2 text-xs">
           {PILLS.map((p) => (
             <span key={p} className="flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />
               {p}
             </span>
           ))}
           <span className="rounded-full bg-sky-500/15 border border-sky-500/40 px-2.5 py-1 text-sky-300 font-medium">
-            Simulation mode
+            Browser simulation only
           </span>
         </div>
       </div>

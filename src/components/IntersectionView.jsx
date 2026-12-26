@@ -116,13 +116,13 @@ function drawScene(ctx, sim) {
   // camera overlay
   ctx.font = 'bold 11px ui-monospace, monospace'
   ctx.fillStyle = '#e2e8f0'
-  ctx.fillText('CAM-01 · INTERSECTION A · SIMULATED FEED', 14, 22)
+  ctx.fillText('INTERSECTION A · SYNTHETIC DEMO FEED', 14, 22)
   ctx.fillStyle = Math.floor(sim.t * 1.5) % 2 ? '#ef4444' : '#7f1d1d'
   ctx.beginPath()
   ctx.arc(W - 62, 18, 5, 0, Math.PI * 2)
   ctx.fill()
   ctx.fillStyle = '#e2e8f0'
-  ctx.fillText('LIVE', W - 50, 22)
+  ctx.fillText('DEMO', W - 50, 22)
 
   // legend
   ctx.font = '10px ui-monospace, monospace'

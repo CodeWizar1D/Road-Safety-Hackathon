@@ -1,3 +1,44 @@
-node_modules
-dist
-.claude
+# Node / Vite dashboard
+node_modules/
+dist/
+.vite/
+
+# Python / AI / backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local secrets and calibration
+.env
+.env.*
+!.env.example
+!config/.env.example
+*.local.yaml
+*.local.yml
+config/camera_homography.json
+
+# Model weights, datasets and generated outputs
+*.pt
+*.onnx
+*.engine
+models/
+data/raw/
+data/private/
+data/samples/*.mp4
+!data/samples/README.md
+runs/
+outputs/
+*.db
+*.sqlite3
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/

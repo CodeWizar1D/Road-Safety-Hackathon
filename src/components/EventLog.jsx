@@ -34,7 +34,7 @@ export default function EventLog({ snap }) {
                 <td className="py-2 pr-4 text-slate-300">{e.location}</td>
                 <td className="py-2 pr-4 text-slate-300">{e.approach}</td>
                 <td className="py-2 pr-4 font-mono text-red-300">{e.ttc.toFixed(1)}s</td>
-                <td className="py-2 pr-4 text-slate-400">LED warning + signal request{e.outcome ? ` · ${e.outcome}` : ''}</td>
+                <td className="py-2 pr-4 text-slate-400">Simulated warning + phase illustration{e.outcome ? ` · ${e.outcome}` : ''}</td>
                 <td className="py-2">
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS[e.status]}`}>{e.status}</span>
                 </td>

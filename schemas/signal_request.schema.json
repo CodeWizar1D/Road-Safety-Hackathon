@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Signal Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "event_id",
+    "request_type",
+    "crossing_id",
+    "created_at_sim_s",
+    "expires_at_sim_s",
+    "risk_level",
+    "risk_confidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "event_id": {
+      "type": "string"
+    },
+    "request_type": {
+      "const": "PEDESTRIAN_PHASE_REQUEST"
+    },
+    "crossing_id": {
+      "type": "string"
+    },
+    "created_at_sim_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "expires_at_sim_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "risk_level": {
+      "enum": [
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "risk_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

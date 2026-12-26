@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Perception Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "source_id",
+    "frame_id",
+    "frame_timestamp_s",
+    "calibration_status",
+    "coordinate_system",
+    "tracks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "frame_timestamp_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "capture_time_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "calibration_status": {
+      "enum": [
+        "VALID",
+        "NOT_CONFIGURED",
+        "INVALID"
+      ]
+    },
+    "coordinate_system": {
+      "enum": [
+        "IMAGE_PIXELS",
+        "GROUND_PLANE_METRES"
+      ]
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "track_id",
+          "class_name",
+          "confidence",
+          "bbox_xyxy",
+          "footpoint_px",
+          "ground_xy_m",
+          "velocity_xy_mps",
+          "track_state"
+        ],
+        "properties": {
+          "track_id": {
+            "type": "string"
+          },
+          "class_name": {
+            "enum": [
+              "person",
+              "bicycle",
+              "car",
+              "motorcycle",
+              "bus",
+              "truck"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "bbox_xyxy": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "footpoint_px": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "ground_xy_m": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "velocity_xy_mps": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "track_state": {
+            "enum": [
+              "TENTATIVE",
+              "CONFIRMED",
+              "LOST"
+            ]
+          },
+          "approach_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

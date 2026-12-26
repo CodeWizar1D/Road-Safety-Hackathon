@@ -1,0 +1,84 @@
+# SafePhase AI reference configuration — controlled demo only.
+# Keep calibration NOT_CONFIGURED until a fixed camera is measured and validated.
+schema_version: "1.0"
+project:
+  name: "SafePhase AI"
+  mode: "CONTROLLED_DEMO"
+intersection:
+  intersection_id: "safephase-demo-01"
+  name: "Single four-way signalized intersection"
+  source_id: "camera-01"
+  coordinate_system: "GROUND_PLANE_METRES"
+  calibration:
+    status: "NOT_CONFIGURED"
+    method: "PLANAR_HOMOGRAPHY"
+    transform_file: "config/camera_homography.json"
+    reprojection_error_px: null
+  approaches:
+    - approach_id: "NORTH"
+      path_id: "north_to_south"
+    - approach_id: "SOUTH"
+      path_id: "south_to_north"
+    - approach_id: "EAST"
+      path_id: "east_to_west"
+    - approach_id: "WEST"
+      path_id: "west_to_east"
+  conflict_zones:
+    - zone_id: "crossing-east"
+      description: "Pedestrian crossing on the east arm of the demo junction"
+      crossing_id: "crossing-east"
+      polygon_xy_m: []
+      configured: false
+    - zone_id: "crossing-west"
+      description: "Pedestrian crossing on the west arm of the demo junction"
+      crossing_id: "crossing-west"
+      polygon_xy_m: []
+      configured: false
+perception:
+  model: "yolo26n.pt"
+  tracker: "bytetrack.yaml"
+  confidence_threshold: 0.40
+  classes:
+    person: 0
+    bicycle: 1
+    car: 2
+    motorcycle: 3
+    bus: 5
+    truck: 7
+  track_confirm_observations: 5
+  track_history_seconds: 2.0
+  track_stale_after_seconds: 0.50
+risk_policy:
+  status: "DEMO_DEFAULTS_NOT_VALIDATED"
+  require_valid_calibration_for_metric_actions: true
+  maximum_frame_age_seconds: 0.50
+  prediction_horizon_seconds: 4.0
+  occupancy_margin_seconds: 0.75
+  elevated_gap_seconds: 0.75
+  high_lookahead_seconds: 3.0
+  critical_lookahead_seconds: 1.5
+  event_cooldown_seconds: 5.0
+  warning_duration_ms: 3000
+  warning_levels: ["HIGH", "CRITICAL"]
+  signal_request_levels: ["HIGH", "CRITICAL"]
+warning_device:
+  enabled: false
+  device_id: "esp32-warning-01"
+  transport: "serial"
+  serial_port: null
+  baud_rate: 115200
+  display_type: "MAX7219_8X32"
+  level_shifter: "74AHCT125"
+signal_simulation:
+  enabled: false
+  simulator: "ECLIPSE_SUMO"
+  version_series: "1.29.x"
+  config_file: "simulation/network/intersection.sumocfg"
+  traffic_light_id: "J1"
+  mode: "SIMULATION_ONLY"
+  minimum_vehicle_green_seconds: 15
+  yellow_seconds: 3
+  all_red_seconds: 1
+  example_crossing_length_metres: 8
+  example_pedestrian_speed_mps: 1.0
+  pedestrian_clearance_buffer_seconds: 3

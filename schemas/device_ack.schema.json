@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafePhase Device Acknowledgement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "device_id",
+    "status",
+    "fault",
+    "device_uptime_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "message_id": {
+      "type": "string"
+    },
+    "device_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "DISPLAY_ACTIVE",
+        "CLEARED",
+        "REJECTED",
+        "FAULT"
+      ]
+    },
+    "fault": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "device_uptime_ms": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
