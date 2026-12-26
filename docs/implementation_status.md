@@ -4,19 +4,27 @@ This document describes the contents of this repository as packaged for the Road
 
 | Area | Status | Evidence / notes |
 |---|---|---|
-| React/Vite dashboard | IMPLEMENTED - browser simulation | `src/App.jsx`, `src/sim.js` and `src/components/` |
-| Synthetic intersection movement | IMPLEMENTED - simulated | The `Sim` class generates road users and scenarios in the browser |
-| Risk / TTC display | SIMULATED | Dashboard uses the local JS simulation; not YOLO-derived or validated on road video |
-| Warning board preview | SIMULATED | UI preview only; no ESP32 communication in the current app |
-| Signal phase panel | SIMULATED | Browser model only; not SUMO and not connected to a public signal |
-| Sample analytics | SIMULATED | Static illustrative values in `src/components/Analytics.jsx` |
-| YOLO detection | DESIGNED | AI perception plan documented; no model inference app included |
-| ByteTrack tracking | DESIGNED | Tracking interface documented; no live tracker stream included |
-| Camera calibration | NOT CONFIGURED | No field calibration supplied |
-| Risk engine | DESIGNED | TTC/occupancy/PET method documented; no executable module included |
-| ESP32 warning device | DESIGNED | Reference BOM/wiring and message contract documented; firmware and physical build not verified |
+| React/Vite dashboard | IMPLEMENTED - API driven | `src/App.jsx` polls backend; shows unavailable/empty states instead of sample detections/events |
+| Legacy synthetic intersection components | PRESENT BUT NOT USED BY MAIN DASHBOARD | `src/sim.js` and older components remain in the repository; current app no longer renders their generated session |
+| Live detection/risk/device display | IMPLEMENTED - backend data | Current tracks, risk history, system status and device acknowledgements come from FastAPI/SQLite |
+| Signal phase display | UNAVAILABLE / NOT CONNECTED | No signal controller or SUMO output is shown by the integrated dashboard |
+| YOLO detection | IMPLEMENTED - local runner | `src/safephase/perception.py`; inference requires installed Ultralytics and model weights; not yet measured on project footage |
+| ByteTrack tracking | IMPLEMENTED - local runner | Persistent Ultralytics ByteTrack call; no live tracker stream is connected to dashboard |
+| Video/webcam input | IMPLEMENTED - local runner | OpenCV source reader; webcam and video need local device/file testing |
+| Annotated video and JSONL snapshots | IMPLEMENTED - local runner | Optional outputs from perception CLI; not committed |
+| Pixel-space trajectories and track states | IMPLEMENTED - local runner | Rolling configurable footpoint history; confirmation count and stale timeout are configurable |
+| Camera calibration | NOT CONFIGURED | Metric fields remain null; no field calibration supplied |
+| Camera calibration mapping | IMPLEMENTED - configuration and homography checks | Mapping and separate validation correspondences supported; no real camera calibration supplied |
+| Conflict-zone occupancy | IMPLEMENTED - configurable geometry | Polygon ray occupancy projection implemented; zones remain unconfigured until measured |
+| TTC / PET risk engine | IMPLEMENTED - local analysis module | TTC gated to calibrated collinear closing motion; PET emitted from completed sampled zone visits; not validated on road footage |
+| Risk-event output | IMPLEMENTED - SQLite/API/dashboard | `LOW`/`MEDIUM`/`HIGH` events, suppression codes and persisted history exposed to the UI |
+| ESP32 warning firmware | IMPLEMENTED - source only | Configurable LED and optional buzzer, JSONL validation, acknowledgements, lease expiry/reset; not compiled/flashed on physical hardware |
+| Python USB-serial adapter | IMPLEMENTED - mock-tested | Connected through the processing manager and warning-command API; only eligible MEDIUM/HIGH risk events dispatch automatic hardware warnings; checks acknowledgements and disconnects |
+| ESP32 physical warning device | NOT PHYSICALLY VERIFIED | No board, wiring, serial port or indicator response has been tested |
 | SUMO/TraCI | DESIGNED FOR OPTIONAL OFFLINE EVALUATION | No SUMO network/scenario included; no live traffic signal control |
-| FastAPI / SQLite | DESIGNED | API contract documented; backend application not included |
+| FastAPI / SQLite | IMPLEMENTED - local backend | API and threaded pipeline in `src/safephase/api/`; uses local SQLite |
+| Backend pipeline | IMPLEMENTED - code path | OpenCV -> YOLO/ByteTrack -> risk engine -> optional warning adapter; end-to-end inference not verified with real model/media |
+| Dashboard API integration | IMPLEMENTED - polling | Start/stop/status, detections, risk events and device state use local API; no video image preview |
 | End-to-end field testing | NOT TESTED | No real-camera, real-hardware or field metrics are claimed |
 
 ## Status definitions
@@ -26,4 +34,4 @@ This document describes the contents of this repository as packaged for the Road
 - **DESIGNED:** the technical method or interface is documented, but no working implementation is included.
 - **NOT CONFIGURED / NOT TESTED:** the relevant calibration, integration or test has not been completed.
 
-Do not upgrade a status without code, reproducible test evidence, hardware proof or a recorded simulation result.
+Stage 1–4 tests cover perception data mapping, risk geometry and API endpoints, processing lifecycle, SQLite persistence and mock hardware dispatch/disconnection. They do not establish detector/risk performance or physical board behavior. Real calibration, zone geometry, reviewed event labels, actual YOLO inference on an authorized clip, ESP32 compilation/flashing, wiring, indicator/buzzer response and physical disconnect testing remain outstanding. Do not upgrade a status without code, reproducible test evidence, hardware proof or a recorded simulation result.

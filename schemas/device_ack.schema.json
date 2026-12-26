@@ -8,6 +8,7 @@
     "message_id",
     "device_id",
     "status",
+    "state",
     "fault",
     "device_uptime_ms"
   ],
@@ -28,6 +29,9 @@
         "REJECTED",
         "FAULT"
       ]
+    },
+    "state": {
+      "enum": ["LOW", "MEDIUM", "HIGH", "CLEAR"]
     },
     "fault": {
       "type": [

@@ -35,17 +35,16 @@ The repository's `requirements.txt` contains compatible version ranges. After a 
 | Part | Qty | Reference specification | Planning range (INR) |
 |---|---:|---|---:|
 | ESP32 board | 1 | ESP32-DevKitC V4-compatible ESP32-WROOM board | 350–600 |
-| LED matrix | 1 | MAX7219 4-in-1 8x32 module, 5V | 250–500 |
-| Logic level buffer | 1 | 74AHCT125, DIP/SOIC breakout | 50–150 |
-| Indicator LED | 1 | 5mm amber LED | 5–20 |
-| Series resistor | 1 | 330Ω, ¼W | 2–5 |
+| Indicator LED | 1 | Low-current amber LED suitable for the selected GPIO | 5–20 |
+| Series resistor | 1 | Select to suit LED current and GPIO limits | 2–5 |
+| Optional buzzer | 1 | Low-current active buzzer or correctly rated driver | 20–100 |
 | Breadboard and jumpers | 1 set | Standard solderless breadboard and male-male wires | 200–400 |
-| Power supply | 1 | Regulated 5V, 2A adapter for matrix | 200–400 |
+| Power supply | 1 | Board-supported USB supply; driver supply if required by selected buzzer | 100–300 |
 | USB cable | 1 | Data-capable cable compatible with board connector | 100–200 |
 | Enclosure/mounting | 1 | Small tabletop project enclosure | 150–350 |
-| **Estimated total** | | | **1,307–2,625** |
+| **Estimated total** | | | **927–1,975** |
 
-These are budgetary planning ranges, not live vendor quotes. Record actual model, vendor, purchase price and receipt after buying the parts. The camera and laptop are assumed to be already available; they are excluded from the total.
+These are rough planning ranges, not live vendor quotes. The optional buzzer and driver costs depend on the selected board and part. The current firmware does not drive the previously proposed MAX7219 matrix. Record actual model, vendor, purchase price and receipt after buying the parts. The camera and laptop are assumed to be already available; they are excluded from the total.
 
 ## 4. Data privacy and handling
 

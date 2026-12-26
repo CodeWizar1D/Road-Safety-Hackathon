@@ -94,10 +94,36 @@ The prototype warning display is not a legally approved road sign and must be us
 
 The risk engine does not issue commands to public traffic signals. The project proposal is an advisory local warning system. Any SUMO work is an optional offline research activity and is not part of the operational risk-to-action loop.
 
-## 10. Event data
+## 10. Stage 2 implementation
 
-Each risk event records: event ID, UTC time, video time, source/camera ID, two or more track IDs, class names, conflict zone, occupancy intervals, interval overlap, TTC where applicable, PET when later available, risk category, reason codes, data-quality flags, warning command ID, hardware acknowledgement (when a device is actually connected).
+`src/safephase/risk.py` implements the calibrated analysis layer. It consumes successive Stage 1 JSON snapshots in-process; no FastAPI or dashboard integration is included. The example intersection config keeps calibration and zones disabled until measured site data is entered.
 
-## 11. Validation
+### Calibration configuration
 
-Two reviewers should label a held-out set of clips for conflict-zone entry and exit. Compare the engine's candidate events against the reviewed labels. Report event precision, recall, F1, onset-time error and false warnings per hour. Review all missed pedestrian/motorcycle events individually. Do not treat the heuristic risk label as a crash-probability estimate.
+Set `intersection.calibration.status` to `VALID` only after a fixed camera has been measured. Enter at least four non-collinear point correspondences in `image_points_px` (pixels) and `ground_points_m` (metres), in matching row order. Enter one or more separate validation points in `validation_image_points_px` and `validation_ground_points_m`. The engine fits an image-to-ground homography from the mapping pairs, maps each validation ground point back to image space, and refuses metric analysis when its pixel reprojection error exceeds `max_reprojection_error_px`. The `VALID` setting is an operator assertion; it does not prove that surveying or point selection was correct.
+
+### Conflict zones and motion
+
+For each `conflict_zones[]` entry, set `configured: true` and supply a measured polygon with three or more `polygon_xy_m` vertices. The engine only considers tracks whose calibrated, projected constant-velocity path intersects that polygon within the configured prediction horizon. It estimates velocity from sequential calibrated footpoints over `velocity_window_seconds`; it does not convert pixel speed directly into metres per second.
+
+`RiskEngine.from_yaml("config/intersection.example.yaml")` loads calibration, configured polygons and quality/risk settings. `RiskEngine.process(snapshot, session_id=..., source_id=...)` returns a JSON-serializable object containing `events` and `suppressed_tracks`. This is an in-process contract only, ready for a later backend adapter.
+
+### Implemented calculations and suppression
+
+- `LOW`: both tracks are projected into the same zone and their predicted occupancy intervals are separated by more than the configured timing margin.
+- `MEDIUM`: predicted intervals overlap outside the high lookahead, or the gap is within the timing margin.
+- `HIGH`: predicted intervals overlap and earliest entry is inside the configured high lookahead.
+- TTC is emitted only for calibrated, near-collinear trajectories with positive closing speed; crossing interactions and invalid assumptions produce `null`.
+- PET is emitted retrospectively only after both observed zone visits have completed and their sampled occupancy intervals are sequential. Its precision is limited by video frame timing and trajectory sampling.
+- Unconfirmed, low-confidence, stale, uncalibrated, short-history, timestamp-invalid or above-speed-bound tracks are suppressed with reason codes. They do not create risk events.
+- Same-pair/zone duplicates are cooled down; a rise in risk level may pass during cooldown.
+
+The engine has no signal, vehicle, device, SUMO or network integration. Risk categories are explainable prototype outputs, not calibrated crash probabilities or validated operational thresholds.
+
+## 11. Event data
+
+Each Stage 2 event records event ID, UTC and video time, source/camera ID, two track IDs, class names, conflict zone, predicted occupancy intervals, interval overlap, TTC when valid, PET when retrospectively supported, risk level, quality-derived confidence and reason codes. Device command/ack fields are not produced in Stage 2.
+
+## 12. Validation
+
+Two reviewers should label a held-out set of clips for conflict-zone entry and exit. Compare the engine's candidate events against the reviewed labels. Report event precision, recall, F1, onset-time error and false warnings per hour. Review all missed pedestrian/motorcycle events individually. Unit tests cover geometry, TTC validity, occupancy, risk categories, suppression and output structure using synthetic coordinates; they do not establish real-video risk performance. Do not treat the heuristic risk label as a crash-probability estimate.
