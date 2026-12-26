@@ -132,4 +132,4 @@ python -m pip install -e .
 safephase-perception --source data/samples/intersection-demo.mp4 --config config/model.example.yaml --output outputs/annotated.mp4 --jsonl outputs/perception.jsonl
 ```
 
-The output's `ground_xy_m` and `velocity_xy_mps` are null. No calibration file is consumed, no risk calculation or backend/dashboard integration exists, and no accuracy, speed, GPU, webcam or real-video result is claimed. Unit tests use mocked inference and do not replace a run with an authorized sample clip.
+The standalone CLI output uses pixel-space observations and leaves metric fields null. The integrated backend passes its Stage 1 track snapshots to the Stage 2 risk engine; valid calibration and configured zones are still required before metric analysis. No accuracy, throughput, GPU, webcam or project-footage result is claimed by this guide. Unit tests use mocked inference and do not replace a run with an authorized sample clip.

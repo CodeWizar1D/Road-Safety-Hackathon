@@ -10,7 +10,7 @@ SafePhase AI is designed as a single-intersection advisory warning demonstrator 
 
 | Layer | Baseline | Responsibility |
 |---|---|---|
-| Runtime | Python 3.11 | Planned AI and backend services |
+| Runtime | Python >=3.11 (`pyproject.toml`) | AI and backend; report the interpreter actually tested |
 | Video | OpenCV | Read and timestamp video frames |
 | Detector | Ultralytics YOLO26n candidate | Detect supported road-user classes |
 | Tracker | ByteTrack | Maintain temporary track IDs |
@@ -44,7 +44,7 @@ flowchart TD
 
 The optional SUMO study is not in the operational warning path. The main dashboard uses API data. Older synthetic components remain in the repository but are no longer rendered by the main app.
 
-## 4. Runtime sequence (planned AI pipeline)
+## 4. Runtime sequence (implemented code path; real-media validation pending)
 
 1. `VideoSource` reads a frame and records frame index and source timestamp.
 2. The detector returns supported road-user classes, confidence and bounding boxes.

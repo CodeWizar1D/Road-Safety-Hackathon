@@ -1,8 +1,9 @@
 """YOLO + ByteTrack perception for video files and webcams.
 
-Metric coordinates and velocities stay null until a separately validated
-ground-plane calibration is integrated. This module only reports image-space
-observations and trajectories.
+This stage reports image-space observations and trajectories. The downstream
+risk engine may map footpoints to ground-plane coordinates only when its
+separately configured camera calibration validates; otherwise metric values
+remain unavailable.
 """
 
 from __future__ import annotations

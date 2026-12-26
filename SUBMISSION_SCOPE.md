@@ -1,41 +1,39 @@
-# SafePhase AI - Repository and Submission Scope
+# SafePhase AI — Repository and Submission Scope
 
-## Included and currently present
+## Project scope
 
-- A Vite/React browser dashboard with an in-browser synthetic intersection simulation.
-- Dashboard components for intersection view, risk display, warning preview, illustrative signal-phase panel, event log and sample analytics.
-- Pitch presentation and Card 01 idea-submission PDF.
-- Technical specifications, JSON schemas, example configurations, wiring reference, setup guide, test plan and demo preparation materials.
+SafePhase AI is a local advisory road-user conflict prototype for pedestrians, two-wheelers and other supported classes. Its code path accepts a local video or webcam source, detects and tracks objects, passes track snapshots to a calibrated-geometry risk engine, stores events in SQLite, and can send eligible warnings through a USB-serial adapter to an ESP32. The React/Vite dashboard reads backend status and event APIs. It does not control traffic signals, vehicles or public infrastructure.
 
-## Implemented versus designed
+## Implemented components and evidence
 
-| Component | Current repository status | Evidence / limitation |
+| Component | Repository status | Evidence and limits |
 |---|---|---|
-| React/Vite dashboard | Implemented as a browser-only synthetic simulation | `src/App.jsx`, `src/sim.js`, `src/components/`; no live data feed |
-| Dashboard analytics | Illustrative sample data | Static sample arrays in `src/components/Analytics.jsx`; not field data |
-| YOLO road-user detection | Designed, not implemented in this repository | Commands/model configuration documented; no integrated inference service |
-| ByteTrack tracking | Designed, not implemented in this repository | Tracker configuration documented; no track stream wired to dashboard |
-| Ground-plane calibration | Designed, not configured | No camera homography file included |
-| TTC / occupancy / PET risk engine | Method documented, not implemented in this repository | No measured event output |
-| ESP32 warning hardware | Reference design documented, not verified | No firmware source or physical test evidence included |
-| SUMO | Offline simulation approach documented, not implemented | No SUMO network or TraCI application included; no public signal is controlled |
-| FastAPI / SQLite backend | Interface documented, not implemented | No API application/database included |
-| Test results | Not measured | Targets and test protocol are documented; no performance claims are made |
+| React/Vite dashboard | Implemented; API-driven | `src/App.jsx` polls FastAPI and shows unavailable/empty states; older synthetic components remain unused by the main app |
+| YOLO detection and ByteTrack | Implemented local runner | `src/safephase/perception.py`; runtime requires OpenCV, Ultralytics and model weights; accuracy on project footage is not established |
+| Video/webcam input and track histories | Implemented in code | OpenCV source and track snapshots; actual camera/device validation remains outstanding |
+| Calibration and conflict zones | Implemented configuration and checks; example is unconfigured | `src/safephase/risk.py` and `config/intersection.example.yaml`; no site measurements are supplied |
+| Occupancy, TTC, PET and risk levels | Implemented local risk module | Metric calculations are gated by valid calibration and geometry; no validated safety thresholds or road-performance claim |
+| FastAPI and SQLite | Implemented local service | `src/safephase/api/`; processing, status, detection, event and device endpoints |
+| ESP32 firmware and serial adapter | Firmware source and mock-tested adapter | Configurable pins, command validation, acknowledgements and timeout/reset logic; physical board behavior is unverified |
+| Automatic warning dispatch | Implemented with safe defaults | Hardware is disabled by default; when enabled, only valid MEDIUM/HIGH events are eligible; LOW remains log-only |
+| SUMO/TraCI | Not integrated; optional offline research only | No scenario/network or operational signal interface is included |
 
-## Prototype safety boundary
+## Tests and validation
 
-The current web dashboard demonstrates a synthetic scenario only. It does not ingest a camera, run YOLO, connect to an ESP32 or send commands to a public traffic signal. The proposed real-world concept is an advisory local warning system; no traffic-signal or vehicle control is part of the submitted scope.
+Automated tests cover perception mapping, risk geometry and classification, API contracts, processing lifecycle, SQLite persistence, warning dispatch and mock serial failure behavior. These tests do not establish detector accuracy, real-video risk validity, GPU operation, physical hardware behavior or field safety. Report only test results actually produced by the current checkout and environment. Do not treat mock serial acknowledgements as electrical or firmware verification.
 
-## Final PoC packaging checklist
+## Safety and limitations
 
-Before claiming a working PoC, the repository must also contain (when actually implemented):
+- This is an advisory prototype, not a certified road-safety product.
+- Do not claim real-world detection accuracy or safety performance without controlled, documented evaluation.
+- Do not interpret pixel distances or speeds as physical measurements. Metric analysis requires valid, measured camera calibration and configured conflict zones.
+- Facial recognition and number-plate recognition are not part of the project.
+- The ESP32 has not been physically validated; hardware remains disabled by default.
+- SUMO is not integrated as a working traffic simulation in this repository and must remain offline research only if added later.
+- No traffic signals, vehicles or public road infrastructure are controlled.
 
-- Reproducible AI source code and the exact model/dependency setup.
-- Backend source and a clean setup/run procedure.
-- ESP32 firmware and wiring/build photos if the hardware is part of the demo.
-- SUMO scenario files only if a SUMO experiment is actually conducted; mark results as simulation.
-- Test inputs that may lawfully be redistributed, or instructions for obtaining licensed datasets.
-- Actual test logs, metrics, screenshots and known failure cases.
-- A recorded two-minute demo video and the final pitch/idea links where required.
+## Remaining work
 
-Exclude `.venv`, `node_modules`, generated build caches, credentials, `.env`, private CCTV and large datasets that cannot be redistributed.
+Provide and validate an authorized road video, measured calibration and conflict-zone polygons; evaluate detector/tracker and risk outputs against reviewed labels; install and verify model/GPU dependencies on the target machine; compile and flash firmware and perform tabletop wiring, warning, acknowledgement and disconnect tests; and record a genuine demo if required. Keep any demo separate from simulated or mock results and label each clearly.
+
+Keep `.env`, credentials, local databases, model weights, private CCTV and generated caches out of Git. `submission/` currently includes the idea-card PDF/source and pitch deck; `demo/` contains preparation materials, not a confirmed recorded demo video.

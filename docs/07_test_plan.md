@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This plan checks each layer independently and then verifies the complete event path. Testing must distinguish software correctness, simulation performance and real-road safety evidence. A successful simulation does not prove crash reduction on public roads.
+This plan separates automated software checks from integration smoke checks and physical/field validation. Passing code tests does not prove detector accuracy, crash reduction or public-road safety.
 
 ## 2. Dataset separation
 
@@ -52,24 +52,26 @@ A risk score is not a crash probability. Do not present simulation conflict redu
 | F11 | SUMO disconnects | Controller reports unavailable; no phase change claimed | Backend log |
 | F12 | Dashboard receives event and acknowledgements | Event status and timestamps displayed consistently | Screenshot and API response |
 
-## 6. Planned end-to-end run (not currently integrated)
+## 6. Automated and local integration coverage
 
-1. Start the backend and SQLite event store.
-2. Start the SUMO four-way junction scenario.
-3. Connect the ESP32 over USB serial.
-4. Load one permitted fixed-camera video with a configured valid calibration.
-5. Start the perception pipeline.
-6. Confirm tracks and trajectories appear.
-7. Use a labelled test segment that contains a candidate conflict.
-8. Confirm the risk engine creates one event and applies de-duplication.
-9. Confirm the ESP32 receives a warning and returns an acknowledgement.
-10. Confirm SUMO queues, accepts or rejects the signal request according to its current phase state.
-11. Confirm the dashboard shows the same event ID and both action statuses.
-12. Repeat with invalid calibration, stale frames, duplicate events and disconnected components.
+The repository's Python suite covers perception mapping, risk geometry and classification, API endpoints, processing lifecycle, perception-to-risk flow, SQLite event persistence, warning dispatch and mock serial acknowledgement/disconnection behavior. Run `python -m pytest -v` from the repository root. Run `npm ci` followed by `npm run build` for the frontend dependency/build check.
 
-## 7. Results record
+The FastAPI service can be smoke-checked locally at `/api/v1/health`, `/docs`, `/api/v1/processing/status`, `/api/v1/risk/events` and `/api/v1/devices`. A processing start/stop check requires available OpenCV and model dependencies for a successful real source run. Tests using fake runners or mock serial devices verify interfaces and error paths, not model quality or electrical behavior.
 
-The current completed software tests use synthetic geometry and a mock serial device. No physical warning response, serial latency or real-video risk result has been measured. After implementation, create a CSV or Markdown report with:
+## 7. Real-video and physical validation (not established by automated tests)
+
+1. Use an authorized fixed-camera clip and document its source/permissions.
+2. Configure and independently validate camera-to-ground mapping and conflict polygons from measured data.
+3. Start backend and dashboard; verify readiness and processing status.
+4. Run the source and compare detections/tracks with independently reviewed labels.
+5. Compare risk events, TTC/PET and occupancy against reviewed annotations; record missed and false events.
+6. If the tabletop device has been assembled, test it separately with hardware enabled, then verify matching acknowledgement and disconnect-safe behavior.
+7. Repeat with missing calibration, stale/missing tracks and backend/device errors.
+8. Do not include SUMO or traffic-control behavior in the operational path. Any future SUMO experiment is a separate offline study.
+
+## 8. Results record
+
+The automated software tests use controlled inputs and a mock serial device. They do not establish physical warning response, serial latency, detector quality or real-video risk validity. Record any new measured test in a CSV or Markdown report with:
 
 - test date and tester;
 - machine CPU, GPU and RAM;
@@ -84,15 +86,14 @@ The current completed software tests use synthetic geometry and a mock serial de
 - signal safety test count and prohibited transitions;
 - failed cases and known limitations.
 
-## 8. Acceptance criteria for the student PoC
+## 9. Future acceptance criteria for a validated student PoC
 
 - The baseline detector runs on one permitted fixed-camera clip.
 - Tracking IDs and trajectory overlays are visible and timestamped.
 - Metric distance/speed is displayed only after calibration is valid.
 - At least one labelled candidate conflict is correctly represented in the event log; report all missed/false events, not only the successful sample.
 - The tabletop LED responds to a valid command and returns an acknowledgement (physical test pending).
-- SUMO demonstrates queued/accepted/rejected request paths while never skipping configured safety phases.
-- The dashboard shows event, device and simulation status from the backend.
+- Dashboard event and device status match backend responses; signal/SUMO status is labelled unavailable or separate offline research.
 - The repository can be installed and launched using the documented commands.
 
 These acceptance criteria describe what the team should demonstrate. They are not claims that the criteria have already passed.

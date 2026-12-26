@@ -2,7 +2,7 @@
 
 ## Project objective
 
-Build one integrated intersection demonstrator that detects and tracks supported road users, predicts shared conflict-zone occupancy, activates an advisory LED display and requests a pedestrian phase in a SUMO simulation.
+This plan contains early-stage planning material. The current repository has Stage 1–4 code integration for detection/tracking, calibrated-geometry risk analysis, optional advisory ESP32 warnings, FastAPI/SQLite and an API-driven dashboard. SUMO phase requests are not implemented; SUMO remains optional offline research only. See `implementation_status.md` for current evidence and limitations.
 
 ## Chosen baseline
 

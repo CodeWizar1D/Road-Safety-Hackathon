@@ -12,7 +12,7 @@ The root React/Vite dashboard polls the local FastAPI service for processing sta
 - Video-relative timestamps use seconds from clip start. Wall-clock timestamps use ISO-8601 UTC.
 - Pixel coordinates end in `_px`; ground-plane coordinates use `_m`; speed uses `_mps`.
 - Missing or uncalibrated metric values are `null`, not zero.
-- The frontend reads future API data from the backend. It must not connect directly to an ESP32 or any road controller.
+- The frontend reads API data from the backend. It must not connect directly to an ESP32 or any road controller.
 
 ## 3. Perception to risk engine (implemented in-process)
 
@@ -73,7 +73,7 @@ The processing manager stores each risk event in SQLite and exposes it through `
 
 `risk_confidence` is a data-quality indicator, not a statistically calibrated crash probability. PET is a retrospective value and may be `null` until both road users have passed through the conflict area.
 
-## 5. Python serial adapter to ESP32 warning device (Stage 3 implemented; backend integration not added)
+## 5. Python serial adapter to ESP32 warning device (implemented; physical verification pending)
 
 Transport: USB serial, 115200 baud, one JSON object per line.
 
@@ -101,11 +101,11 @@ Expected acknowledgement:
 }
 ```
 
-`src/safephase/hardware.py` implements this serial contract and a mock transport. A warning is acknowledged only after matching `message_id`, `device_id`, `state` and `status`. The future backend can call this adapter. The current dashboard's LED panel remains a browser simulation and does not send this serial message.
+`src/safephase/hardware.py` implements this serial contract and a mock transport. The processing manager and warning API call the adapter when hardware is explicitly enabled. Acknowledgement requires matching `message_id`, `device_id`, `state` and status. LOW events are log-only at the backend; eligible automatic warnings require MEDIUM/HIGH risk and are not sent when hardware is disabled. Physical firmware/device behavior remains unverified.
 
 ## 6. Implemented backend API
 
-Proposed read-only API endpoints:
+Implemented local API endpoints:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -114,13 +114,13 @@ Proposed read-only API endpoints:
 | POST | `/api/v1/processing/stop` | Request worker stop |
 | GET | `/api/v1/processing/status` | Processing lifecycle and current snapshot summary |
 | GET | `/api/v1/detections` | Latest tracked observations and class counts |
-| GET | `/api/v1/events` | Recent warning/conflict events |
-| GET | `/api/v1/events/{event_id}` | Event details and reason codes |
+| GET | `/api/v1/risk/events` | Recent persisted risk events |
+| GET | `/api/v1/risk/events/{event_id}` | Event details and reason codes |
 | POST | `/api/v1/warnings/commands` | Explicit CLEAR, or command matching a persisted risk event |
 | GET | `/api/v1/devices` | Warning-device connection and last acknowledgement |
 | GET | `/api/v1/devices/acknowledgements` | Persisted command acknowledgements and failures |
 
-The React dashboard polls these routes. Interactive API documentation is available at `/docs`. No analytics/hotspot API, video upload, WebSocket or camera preview endpoint is implemented. No data is fabricated when the API is unavailable.
+The React dashboard polls these routes. Interactive API documentation is available at `/docs`. No analytics/hotspot API, video upload, WebSocket or camera preview endpoint is implemented. No detections/events are fabricated when the API is unavailable.
 
 ## 7. Offline SUMO (optional future research)
 
@@ -141,4 +141,4 @@ No operational traffic-signal interface is part of this submission. If SUMO is l
 - Reject missing IDs, invalid timestamps, unknown risk enums and out-of-range confidence values.
 - Check that `null` metric values remain null until valid calibration is available.
 - Verify that an ESP32 acknowledgement references the exact command `message_id`.
-- Verify that dashboard labels distinguish live data, browser simulation and sample analytics.
+- Verify that dashboard labels distinguish backend-provided observations from unavailable data; legacy synthetic UI components are not rendered by the main app.
