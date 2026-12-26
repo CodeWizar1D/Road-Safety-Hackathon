@@ -6,7 +6,7 @@ Team: **Quantum Forge**
 
 SafePhase AI is a proposed low-cost, camera-based road-user conflict warning demonstrator for a single mixed-traffic intersection. Its intended flow is to observe permitted video, detect and track road users, assess whether their paths may enter the same conflict zone at similar times, and issue an explainable local advisory warning. The system does **not** control public traffic signals or vehicles.
 
-> **Current repository status:** Stages 1–4 now include the local YOLO/ByteTrack runner, calibrated risk engine, ESP32 serial adapter/firmware source, FastAPI/SQLite backend and API-driven React dashboard. The example calibration and conflict zones are intentionally unconfigured. Actual model inference has not been validated on project footage; GPU operation and physical ESP32 operation are unverified. No road-safety accuracy is claimed.
+> **Current repository status:** Stages 1–4 include the local YOLO/ByteTrack runner, calibration-gated risk engine, ESP32 serial adapter/firmware source, FastAPI/SQLite backend and API-driven React dashboard. Hardware is disabled by default; example calibration and conflict zones are intentionally unconfigured. Model accuracy on project footage, GPU operation and physical ESP32 operation are unverified. No road-safety accuracy is claimed.
 
 ## What is included
 
@@ -69,7 +69,7 @@ Set `VITE_API_BASE_URL` in the environment if the backend uses a different addre
 
 ## Run Stage 1 perception
 
-Create/activate a Python 3.11 environment and install `requirements.txt`. Use the example model configuration or make a private copy to change the confidence threshold and device. `device: auto` selects CUDA when PyTorch reports it available and falls back to CPU.
+Create/activate a Python 3.11+ environment and install `requirements.txt`. This requirement does not assert that a particular Python minor version was tested. Use the example model configuration or make a private copy to change the confidence threshold and device. `device: auto` selects CUDA when PyTorch reports it available and falls back to CPU.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -109,7 +109,7 @@ Road-Safety-Hackathon/
 ├── demo/                    # Two-minute script and recording checklist
 ├── submission/              # Card 01 PDF, editable source and pitch deck
 ├── package.json             # Current dashboard dependencies and scripts
-├── requirements.txt         # Planned Python AI/backend dependencies
+├── requirements.txt         # Python runtime and test dependencies
 ├── MASTER_EXECUTION_PLAN.md
 └── SUBMISSION_SCOPE.md
 ```
@@ -157,4 +157,4 @@ Before final submission, verify that the idea PDF and pitch deck match the actua
 - [Eclipse SUMO documentation](https://eclipse.dev/sumo/docs/)
 - [ESP32-DevKitC documentation](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html)
 
-See `docs/implementation_status.md` and `SUBMISSION_SCOPE.md` for the distinction between implemented, simulated, designed and not-yet-implemented components.
+GitHub Pages, if deployed by the workflow, hosts only the static frontend; it does not run FastAPI or access a developer's `127.0.0.1` backend. Full public live functionality requires a separately deployed backend and suitable `VITE_API_BASE_URL` and CORS configuration; no cloud deployment is included. See `docs/implementation_status.md` and `SUBMISSION_SCOPE.md` for implemented, mock-tested, unverified and future-work distinctions.

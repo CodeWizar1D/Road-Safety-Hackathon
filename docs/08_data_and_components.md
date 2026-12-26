@@ -15,17 +15,16 @@
 
 | Tool | Selected role | Design choice |
 |---|---|---|
-| Python | Main runtime | Python 3.11.x virtual environment |
+| Python | Main runtime | Python >=3.11 per `pyproject.toml`; report the actual tested interpreter version |
 | Ultralytics | Detector/tracker interface | YOLO26n checkpoint; ByteTrack tracker |
 | PyTorch | Model runtime | Install CUDA build through official selector when NVIDIA GPU is used |
 | OpenCV | Video I/O and geometry | OpenCV-Python 4.x |
 | NumPy | Numeric and geometry operations | NumPy 1.26+ compatible release |
 | FastAPI | Backend API | FastAPI + Pydantic v2 + Uvicorn |
 | SQLite | Event persistence | Local embedded database |
-| Eclipse SUMO | Traffic simulation | SUMO 1.29.x Windows distribution |
-| TraCI | Python-to-SUMO control | Matching 1.29.x release series |
+| Eclipse SUMO / TraCI | Optional future offline research | Not integrated or required to run this repository; no scenario/network included |
 | pySerial | USB serial communication | JSON Lines at 115200 baud |
-| React/Vite | Dashboard | Supplied by website teammate; connect to FastAPI |
+| React/Vite | Dashboard | API-driven local frontend connected to FastAPI |
 | pytest | Tests | Unit and integration test runner |
 
 The repository's `requirements.txt` contains compatible version ranges. After a successful installation, save the exact resolved versions using `pip freeze > requirements-lock.txt` and submit that lock file.
