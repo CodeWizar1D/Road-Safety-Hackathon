@@ -64,18 +64,29 @@ python -c "import traci; print('TraCI import OK')"
 
 The SUMO executable and the Python TraCI library should be from matching release series. If a matching TraCI wheel is unavailable, use the `tools` directory supplied with the installed SUMO distribution as described in the official TraCI documentation.
 
-## 5. Run the current React/Vite dashboard
+## 5. Run the FastAPI backend
 
-The website is located at the repository root (`src/`, `index.html`, `package.json`). It currently runs a browser-side synthetic simulation; it does not call the planned FastAPI backend or connect to live AI/hardware.
+From the repository root in an activated Python environment:
+
+```powershell
+Copy-Item config/.env.example .env
+uvicorn safephase.api.main:app --app-dir src --host 127.0.0.1 --port 8000 --reload --env-file .env
+```
+
+The example keeps hardware disabled and camera calibration/zones unconfigured. API docs are at `http://127.0.0.1:8000/docs`; status is at `/api/v1/health`. Start a local video path or webcam index through the dashboard or `POST /api/v1/processing/start` with `{"source":"0"}`. Video paths refer to backend-readable local files; uploads are not supported.
+
+## 6. Run the React/Vite dashboard (separate terminal)
+
+The website is located at the repository root and polls the API. Start the backend first for processing data; otherwise the UI shows unavailable states.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. For a production build run `npm run build`.
+Open the URL printed by Vite. The configured base path may include `/Road-Safety-Hackathon/`. For a production build run `npm run build`.
 
-## 6. Node.js environment
+## 7. Node.js environment
 
 Install the current Node.js LTS release from https://nodejs.org/ . Verify:
 
@@ -84,60 +95,40 @@ node --version
 npm --version
 ```
 
-The website teammate supplies `frontend/package.json`. From the `frontend` folder:
+The frontend uses `VITE_API_BASE_URL=http://127.0.0.1:8000` by default. Set it in the environment if the backend address differs.
+
+## 8. Run the Stage 1 perception runner independently
+
+Install the local package and put a permitted clip at `data/samples/intersection-demo.mp4`:
 
 ```powershell
-npm install
-npm run dev
+python -m pip install -e .
+safephase-perception --source data/samples/intersection-demo.mp4 --config config/model.example.yaml --output outputs/annotated.mp4 --jsonl outputs/perception.jsonl
 ```
 
-The frontend uses `VITE_API_BASE_URL=http://127.0.0.1:8000` for local development.
+For a webcam, use `--source 0`. The model checkpoint is fetched by Ultralytics on first run if not cached. The command writes the requested annotated video and JSONL snapshots. The risk engine, backend and hardware are not invoked. Run unit tests with `python -m pytest` from the repository root.
 
-## 7. Verify YOLO detection and tracking baseline
+## 9. Current integration boundaries
 
-Put a permitted clip at `data/samples/intersection-demo.mp4`:
+The backend connects OpenCV, Stage 1 perception, Stage 2 risk analysis, SQLite and the optional Stage 3 serial adapter. SUMO has no network here and remains offline research only. The dashboard does not display camera video or connect to traffic control.
 
-```powershell
-yolo predict model=yolo26n.pt source=data/samples/intersection-demo.mp4 classes=0,1,2,3,5,7 conf=0.40 save=True
-yolo track model=yolo26n.pt source=data/samples/intersection-demo.mp4 tracker=bytetrack.yaml classes=0,1,2,3,5,7 conf=0.40 save=True
-```
-
-The model checkpoint is fetched by Ultralytics on first run if not cached. Outputs are written under the Ultralytics `runs/` directory. These commands are a baseline check, not the complete SafePhase application.
-
-## 8. Planned application service commands
-
-Once the team has implemented the listed application modules, use these agreed commands from the repository root:
-
-```powershell
-# Backend API
-uvicorn safephase.api.main:app --app-dir src --host 127.0.0.1 --port 8000 --reload
-
-# SUMO simulation
-sumo-gui -c simulation/network/intersection.sumocfg
-
-# Frontend (separate terminal)
-cd frontend
-npm install
-npm run dev
-```
-
-These are planned entry points only. The current repository includes the root-level Vite dashboard but does not include the FastAPI application, SUMO network or ESP32 firmware. Do not claim these services run until the corresponding implementation is added and tested.
-
-## 9. ESP32 connection (after firmware is implemented)
+## 10. ESP32 connection (firmware source implemented; physical test pending)
 
 - Connect the ESP32 by a USB data cable.
 - In Windows Device Manager, identify the COM port under Ports (COM & LPT).
-- Set `ESP32_SERIAL_PORT` in the local environment file (example: `COM5`).
+- Set `hardware.serial_port` in `config/hardware.example.yaml` (example: `COM5`).
 - Use 115200 baud and newline-terminated JSON messages.
-- Confirm the firmware returns a matching acknowledgement before the dashboard marks the device active.
+- The Python serial adapter requires a matching acknowledgement before returning a successful send.
+- The current dashboard is not integrated with the serial adapter.
+- See `hardware/README.md` for firmware build and physical tabletop test steps.
 
-## 10. Local configuration
+## 11. Local configuration
 
 Copy `config/.env.example` to `.env` at the repository root for local settings. Never commit `.env`. Keep `config/intersection.example.yaml` as the safe reference configuration; copy it to a private/local `config/intersection.local.yaml` before adding real camera calibration or hardware port values.
 
 Safe defaults are `calibration.status: NOT_CONFIGURED`, hardware disabled and signal simulation disabled. Enable those modules only after their tests pass.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Check |
 |---|---|
@@ -148,11 +139,11 @@ Safe defaults are `calibration.status: NOT_CONFIGURED`, hardware disabled and si
 | No track IDs | Confirm `tracker=bytetrack.yaml`, frame order and detector confidence |
 | TTC unavailable | Confirm valid calibration, mapped coordinates and recent motion samples |
 | COM port missing | Use a USB data cable, install the board USB driver if needed, check Device Manager |
-| Matrix blank | Check 5V supply, common ground, level shifter OE pins and DIN/CLK/CS wiring |
+| LED/buzzer does not respond | Check selected GPIO defines, LED polarity/resistor, selected board pinout and optional buzzer driver |
 | `sumo` not recognized | Add SUMO `bin` directory to PATH and reopen the terminal |
 | TraCI mismatch | Match Python TraCI and SUMO release series |
 | Frontend cannot connect | Check backend health endpoint and `VITE_API_BASE_URL` |
 
-## 12. Clean-machine reproducibility
+## 13. Clean-machine reproducibility
 
 Before packaging, test the setup on a second computer or fresh virtual environment. Record the exact output of `python --version`, `pip freeze`, `sumo --version`, `node --version`, model checkpoint hash and the exact video/config used. The final README must contain commands that were actually executed successfully.

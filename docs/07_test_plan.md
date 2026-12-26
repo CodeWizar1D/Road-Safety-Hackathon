@@ -26,7 +26,7 @@ Two reviewers independently annotate a sample of fixed-camera clips. Labels incl
 | Tracking | IDF1 or HOTA, ID switches, track fragmentation | Pedestrian and motorcycle separately |
 | Occupancy | Entry/exit time absolute error | Road-user class and crossing |
 | Event detection | Event precision, recall and F1 | Pedestrian–motorcycle and other pairs |
-| Warning | Command-to-ack latency (ms) | HIGH and CRITICAL commands |
+| Warning | Command-to-ack latency (ms) | LOW, MEDIUM and HIGH commands |
 | Reliability | False warnings/hour and lost-device events | Full test clip duration |
 | Signal safety | Prohibited phase transition count | Entire SUMO scenario; target = 0 |
 | Simulation impact | Mean pedestrian wait, vehicle delay and queue length | Same demand seed across configurations |
@@ -38,20 +38,21 @@ A risk score is not a crash probability. Do not present simulation conflict redu
 
 | ID | Scenario | Expected behaviour | Evidence to save |
 |---|---|---|---|
-| F01 | Person and motorcycle enter same conflict zone at overlapping predicted times | Candidate HIGH/CRITICAL event if quality gates pass | Overlay and event JSON |
+| F01 | Person and motorcycle enter same conflict zone at overlapping predicted times | Candidate HIGH event if quality gates pass | Overlay and event JSON |
 | F02 | Two tracks are near each other but use non-intersecting paths | No high-risk event | Overlay and event log |
 | F03 | Track is occluded briefly | Track confidence degrades; no indefinite extrapolation | Annotated clip and tracker log |
 | F04 | Calibration missing/invalid | Metric TTC and automated requests suppressed | API event with `UNKNOWN` reason |
 | F05 | Frame timestamp older than 0.50 s | New automated action suppressed | Stale-frame log |
 | F06 | Same event is observed over consecutive frames | One active event; no alert flood | Event IDs and warning log |
-| F07 | ESP32 receives valid HIGH command | Display activates and matching acknowledgement arrives | Serial log and hardware photo/video |
-| F08 | ESP32 receives malformed or duplicate command | Command rejected/ignored safely | Serial log |
+| F07 | ESP32 receives valid LOW/MEDIUM/HIGH/CLEAR command | LED/buzzer state and matching acknowledgement follow the command | Serial log and hardware photo/video |
+| F08 | ESP32 receives malformed, duplicate or out-of-range command | Command rejected safely and outputs do not enter a new state | Serial log |
+| F13 | Serial link stops during an active warning | Firmware lease expires and outputs turn off; adapter reports timeout/offline | Serial log and physical test recording |
 | F09 | Signal request during minimum vehicle green | Request queued or rejected; no phase skip | SUMO log |
 | F10 | Signal request references unknown crossing | Rejected with reason | API/controller response |
 | F11 | SUMO disconnects | Controller reports unavailable; no phase change claimed | Backend log |
 | F12 | Dashboard receives event and acknowledgements | Event status and timestamps displayed consistently | Screenshot and API response |
 
-## 6. End-to-end run
+## 6. Planned end-to-end run (not currently integrated)
 
 1. Start the backend and SQLite event store.
 2. Start the SUMO four-way junction scenario.
@@ -68,7 +69,7 @@ A risk score is not a crash probability. Do not present simulation conflict redu
 
 ## 7. Results record
 
-No results have been measured by this documentation package. After implementation, create a CSV or Markdown report with:
+The current completed software tests use synthetic geometry and a mock serial device. No physical warning response, serial latency or real-video risk result has been measured. After implementation, create a CSV or Markdown report with:
 
 - test date and tester;
 - machine CPU, GPU and RAM;
@@ -89,7 +90,7 @@ No results have been measured by this documentation package. After implementatio
 - Tracking IDs and trajectory overlays are visible and timestamped.
 - Metric distance/speed is displayed only after calibration is valid.
 - At least one labelled candidate conflict is correctly represented in the event log; report all missed/false events, not only the successful sample.
-- The tabletop LED responds to a valid command and returns an acknowledgement.
+- The tabletop LED responds to a valid command and returns an acknowledgement (physical test pending).
 - SUMO demonstrates queued/accepted/rejected request paths while never skipping configured safety phases.
 - The dashboard shows event, device and simulation status from the backend.
 - The repository can be installed and launched using the documented commands.

@@ -2,7 +2,7 @@
 
 ## 1. Current integration status
 
-The repository currently contains a React/Vite dashboard driven by the local `src/sim.js` browser simulation. It does not currently receive a FastAPI feed, live camera detections, YOLO/ByteTrack tracks, ESP32 acknowledgements or SUMO messages. The contracts below define the intended interfaces for future implementation; they are not evidence that those services exist.
+The root React/Vite dashboard polls the local FastAPI service for processing status, current tracks, risk-event history and device status. A threaded backend pipeline consumes Stage 1 snapshots in Stage 2 and stores events in SQLite; when hardware is explicitly enabled, valid MEDIUM/HIGH events reach the Stage 3 serial adapter. The dashboard does not render old synthetic simulation data, and it does not show a camera image. Example calibration/zones remain unconfigured and physical hardware is unverified.
 
 ## 2. Shared data rules
 
@@ -14,9 +14,9 @@ The repository currently contains a React/Vite dashboard driven by the local `sr
 - Missing or uncalibrated metric values are `null`, not zero.
 - The frontend reads future API data from the backend. It must not connect directly to an ESP32 or any road controller.
 
-## 3. Perception to risk engine (planned)
+## 3. Perception to risk engine (implemented in-process)
 
-Proposed internal interface: `POST /api/v1/perception/snapshots`.
+The processing manager calls the Stage 2 engine directly for every Stage 1 frame snapshot. There is no public perception-snapshot ingestion route.
 
 ```json
 {
@@ -45,9 +45,9 @@ Proposed internal interface: `POST /api/v1/perception/snapshots`.
 
 Until a fixed camera is calibrated, the risk engine must not infer real-world metres, speed or metric TTC from pixel displacement.
 
-## 4. Risk engine to backend (planned)
+## 4. Risk engine to SQLite/API (implemented)
 
-Proposed interface: `POST /api/v1/risk/events`.
+The processing manager stores each risk event in SQLite and exposes it through `GET /api/v1/risk/events` and `GET /api/v1/risk/events/{event_id}`.
 
 ```json
 {
@@ -73,7 +73,7 @@ Proposed interface: `POST /api/v1/risk/events`.
 
 `risk_confidence` is a data-quality indicator, not a statistically calibrated crash probability. PET is a retrospective value and may be `null` until both road users have passed through the conflict area.
 
-## 5. Backend to ESP32 warning device (planned)
+## 5. Python serial adapter to ESP32 warning device (Stage 3 implemented; backend integration not added)
 
 Transport: USB serial, 115200 baud, one JSON object per line.
 
@@ -82,10 +82,7 @@ Transport: USB serial, 115200 baud, one JSON object per line.
   "schema_version": "1.0",
   "message_id": "cmd-0001",
   "event_id": "evt-0001",
-  "command": "DISPLAY_WARNING",
-  "risk_level": "HIGH",
-  "approach": "NORTH",
-  "display_text": "SLOW DOWN",
+  "state": "HIGH",
   "duration_ms": 3000
 }
 ```
@@ -98,27 +95,32 @@ Expected acknowledgement:
   "message_id": "cmd-0001",
   "device_id": "esp32-warning-01",
   "status": "DISPLAY_ACTIVE",
+  "state": "HIGH",
   "fault": null,
   "device_uptime_ms": 18420
 }
 ```
 
-The backend must show a warning as device-acknowledged only after receiving a matching acknowledgement. The current dashboard's LED panel is a browser simulation and does not send this serial message.
+`src/safephase/hardware.py` implements this serial contract and a mock transport. A warning is acknowledged only after matching `message_id`, `device_id`, `state` and `status`. The future backend can call this adapter. The current dashboard's LED panel remains a browser simulation and does not send this serial message.
 
-## 6. Backend to dashboard (planned)
+## 6. Implemented backend API
 
 Proposed read-only API endpoints:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/v1/health` | Backend health and subsystem readiness |
+| POST | `/api/v1/processing/start` | Start local video path or webcam index |
+| POST | `/api/v1/processing/stop` | Request worker stop |
+| GET | `/api/v1/processing/status` | Processing lifecycle and current snapshot summary |
+| GET | `/api/v1/detections` | Latest tracked observations and class counts |
 | GET | `/api/v1/events` | Recent warning/conflict events |
 | GET | `/api/v1/events/{event_id}` | Event details and reason codes |
+| POST | `/api/v1/warnings/commands` | Explicit CLEAR, or command matching a persisted risk event |
 | GET | `/api/v1/devices` | Warning-device connection and last acknowledgement |
-| GET | `/api/v1/analytics/summary` | Summary derived from stored events |
-| GET | `/api/v1/analytics/hotspots` | Aggregated conflict zones |
+| GET | `/api/v1/devices/acknowledgements` | Persisted command acknowledgements and failures |
 
-The React dashboard may later poll these endpoints or subscribe through a WebSocket. Do not display sample values as measured field data. The current frontend uses hard-coded synthetic simulation data.
+The React dashboard polls these routes. Interactive API documentation is available at `/docs`. No analytics/hotspot API, video upload, WebSocket or camera preview endpoint is implemented. No data is fabricated when the API is unavailable.
 
 ## 7. Offline SUMO (optional future research)
 

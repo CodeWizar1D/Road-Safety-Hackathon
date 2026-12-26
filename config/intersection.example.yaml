@@ -12,8 +12,13 @@ intersection:
   calibration:
     status: "NOT_CONFIGURED"
     method: "PLANAR_HOMOGRAPHY"
-    transform_file: "config/camera_homography.json"
-    reprojection_error_px: null
+    # Add >=4 non-collinear mapping points and >=1 separate check point.
+    # Each image row maps to the same-index ground row. Units are pixels/metres.
+    image_points_px: []
+    ground_points_m: []
+    validation_image_points_px: []
+    validation_ground_points_m: []
+    max_reprojection_error_px: 3.0
   approaches:
     - approach_id: "NORTH"
       path_id: "north_to_south"
@@ -52,15 +57,16 @@ risk_policy:
   status: "DEMO_DEFAULTS_NOT_VALIDATED"
   require_valid_calibration_for_metric_actions: true
   maximum_frame_age_seconds: 0.50
+  minimum_detection_confidence: 0.40
+  minimum_track_observations: 5
+  velocity_window_seconds: 1.0
+  maximum_speed_mps: 25.0
+  minimum_closing_speed_mps: 0.25
+  ttc_collinear_tolerance_m: 0.50
   prediction_horizon_seconds: 4.0
   occupancy_margin_seconds: 0.75
-  elevated_gap_seconds: 0.75
-  high_lookahead_seconds: 3.0
-  critical_lookahead_seconds: 1.5
+  high_lookahead_seconds: 1.5
   event_cooldown_seconds: 5.0
-  warning_duration_ms: 3000
-  warning_levels: ["HIGH", "CRITICAL"]
-  signal_request_levels: ["HIGH", "CRITICAL"]
 warning_device:
   enabled: false
   device_id: "esp32-warning-01"

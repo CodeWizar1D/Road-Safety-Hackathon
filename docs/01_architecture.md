@@ -4,7 +4,7 @@
 
 SafePhase AI is designed as a single-intersection advisory warning demonstrator for pedestrians and two-wheeler riders. It analyses a fixed-camera or permitted video feed, identifies road users, assesses whether their paths may enter a shared conflict zone at close times, and provides an explainable local warning. It does not control public traffic signals or vehicles.
 
-**Current repository status:** the included React/Vite dashboard is a browser-side synthetic simulation. It is not connected to a live camera, YOLO inference, ESP32 firmware, FastAPI or SUMO. The architecture below describes the proposed technical pipeline; implementation status is tracked in `docs/implementation_status.md`.
+**Current repository status:** Stage 1–4 code now includes a local perception runner, calibrated risk engine, optional ESP32 serial adapter, FastAPI/SQLite backend and a dashboard that polls the API. Calibration, zone data, real-video inference, GPU behavior and physical hardware remain unverified. Implementation status is tracked in `docs/implementation_status.md`.
 
 ## 2. Selected technical baseline
 
@@ -16,9 +16,9 @@ SafePhase AI is designed as a single-intersection advisory warning demonstrator 
 | Tracker | ByteTrack | Maintain temporary track IDs |
 | Geometry | NumPy + OpenCV homography | Map image points to road-plane coordinates after calibration |
 | Risk engine | Deterministic Python rules | Predict conflict-zone occupancy overlap and classify risk |
-| Warning device | ESP32 + MAX7219 matrix reference build | Tabletop advisory warning |
-| Backend | FastAPI + Pydantic + SQLite | Planned event validation, persistence and API |
-| Dashboard | Existing React/Vite app at repository root | Currently renders synthetic browser simulation; later may consume backend API |
+| Warning device | ESP32 status LED + optional buzzer firmware source | Tabletop advisory warning; no matrix support in current firmware |
+| Backend | FastAPI + Pydantic + SQLite | Local processing controls, detections, events, hardware status and warning command API |
+| Dashboard | Existing React/Vite app at repository root | Polls local backend; no fabricated detections/events and no video preview |
 | Optional research | Eclipse SUMO | Offline experiments only; no public signal control |
 
 ## 3. Logical architecture
@@ -42,7 +42,7 @@ flowchart TD
     O[Optional offline SUMO study] -. separate research only .-> P[Scenario metrics]
 ```
 
-The optional SUMO study is not in the operational warning path. The current website uses its own local JavaScript simulation and does not run this diagram's AI/backend/device modules.
+The optional SUMO study is not in the operational warning path. The main dashboard uses API data. Older synthetic components remain in the repository but are no longer rendered by the main app.
 
 ## 4. Runtime sequence (planned AI pipeline)
 
@@ -54,8 +54,8 @@ The optional SUMO study is not in the operational warning path. The current webs
 6. The geometry module associates the track with configured approaches and conflict zones.
 7. The risk engine estimates time-to-zone and predicted occupancy intervals. TTC is used only where the relative-motion assumptions apply. PET is recorded retrospectively after both road users have traversed the conflict area.
 8. Quality gates suppress metric risk decisions when calibration, freshness, track confidence or geometry is insufficient.
-9. An eligible HIGH/CRITICAL event may create a short-lived advisory command for the tabletop warning device.
-10. The event and device acknowledgement (if received) are recorded for display and review.
+9. The Stage 4 manager stores events and sends only MEDIUM/HIGH events to an enabled Stage 3 serial adapter; LOW events remain logged without automatic hardware dispatch.
+10. Matching device acknowledgements or delivery failures are stored and exposed to the dashboard.
 
 ## 5. Risk data-quality gates
 
@@ -63,15 +63,7 @@ Return `UNKNOWN` and do not issue an automatic warning when a required input is 
 
 ## 6. Current dashboard behavior
 
-The current Vite dashboard:
-
-- creates synthetic road users in `src/sim.js`;
-- animates a four-way intersection in `src/components/IntersectionView.jsx`;
-- displays simulated risk, warning previews and illustrative phase information;
-- records synthetic demo events in an in-memory session;
-- displays hard-coded sample analytics in `src/components/Analytics.jsx`.
-
-It is useful for explaining the planned interaction and recording an honest interface demo. It is not a real detector, live camera, physical LED or SUMO display. The UI labels were updated to make this distinction explicit.
+The main Vite dashboard polls `/api/v1/health`, processing status, detections, risk history and device status. It provides local source start/stop controls. It shows unavailable states when the backend is offline and does not claim a live annotated video preview. Legacy synthetic UI files remain but are not rendered by `src/App.jsx`.
 
 ## 7. Failure handling
 

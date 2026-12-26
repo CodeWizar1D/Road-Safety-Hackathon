@@ -6,11 +6,15 @@ Team: **Quantum Forge**
 
 SafePhase AI is a proposed low-cost, camera-based road-user conflict warning demonstrator for a single mixed-traffic intersection. Its intended flow is to observe permitted video, detect and track road users, assess whether their paths may enter the same conflict zone at similar times, and issue an explainable local advisory warning. The system does **not** control public traffic signals or vehicles.
 
-> **Current repository status:** The React/Vite dashboard is an interactive browser-side intersection simulation. It uses synthetic traffic entities and illustrative analytics. It is not currently connected to a live camera, YOLO inference, a FastAPI backend, an ESP32 board, or SUMO. The AI, risk-engine and hardware documents describe the planned technical implementation and test method; they must not be mistaken for completed or measured functionality.
+> **Current repository status:** Stages 1–4 now include the local YOLO/ByteTrack runner, calibrated risk engine, ESP32 serial adapter/firmware source, FastAPI/SQLite backend and API-driven React dashboard. The example calibration and conflict zones are intentionally unconfigured. Actual model inference has not been validated on project footage; GPU operation and physical ESP32 operation are unverified. No road-safety accuracy is claimed.
 
 ## What is included
 
-- Existing React 19 + Vite dashboard with intersection animation, risk panel, warning preview, illustrative phase panel, event log and sample analytics.
+- React 19 + Vite dashboard polling backend status, current tracked observations, risk history and device status; no fabricated detections/events are shown when unavailable.
+- Stage 1 Python perception runner in `src/safephase/perception.py` using YOLO and persistent ByteTrack tracking.
+- Stage 2 local risk engine in `src/safephase/risk.py` with calibration gates and configurable conflict zones.
+- Stage 3 advisory serial adapter in `src/safephase/hardware.py` and configurable ESP32 LED/optional buzzer firmware under `hardware/esp32_warning/`.
+- Stage 4 FastAPI API, threaded processing manager and SQLite persistence under `src/safephase/api/`.
 - Technical architecture, AI-perception, risk-engine, hardware, safety, setup, testing, dataset and integration documentation under `docs/`.
 - JSON interface schemas under `schemas/` and example configuration under `config/`.
 - ESP32 tabletop wiring reference under `hardware/`.
@@ -19,18 +23,40 @@ SafePhase AI is a proposed low-cost, camera-based road-user conflict warning dem
 - Team pitch deck under `submission/`.
 - Two-minute demo script and recording checklist under `demo/`.
 
-## Run the current dashboard
+## Run the backend
 
-Requirements: Node.js compatible with the Vite version in `package.json` and npm.
+From PowerShell in the repository root, create the Python environment and install the package:
 
-From the repository root:
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
+Copy-Item config/.env.example .env
+```
+
+The example environment keeps hardware disabled. The intersection example also leaves calibration and zone polygons unconfigured, so the risk engine will suppress metric events until real measured configuration is supplied.
+
+Run the backend:
+
+```powershell
+uvicorn safephase.api.main:app --app-dir src --host 127.0.0.1 --port 8000 --reload --env-file .env
+```
+
+Open the API status at `http://127.0.0.1:8000/api/v1/health` and interactive API documentation at `http://127.0.0.1:8000/docs`.
+
+Start a source through the dashboard or API. `source` may be a local video path or a webcam index such as `0`. Video paths refer to files accessible to the backend process; video upload is not implemented. The first YOLO run may download the configured checkpoint.
+
+## Run the dashboard
+
+In a second PowerShell window, from the repository root:
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). The dashboard is a synthetic browser simulation. Use the **Simulate conflict** button to trigger a demonstration scenario.
+Open the Vite URL (normally `http://localhost:5173/Road-Safety-Hackathon/`). The dashboard polls the local API and shows empty/unavailable states when the backend has no current data. Its signal section remains clearly labeled as unconnected; SUMO is not part of the processing pipeline. Check the health endpoint's `readiness` fields before starting inference: they report missing perception dependencies, model configuration and whether calibrated metric risk is available.
 
 To create a production build:
 
@@ -39,23 +65,47 @@ npm run build
 npm run preview
 ```
 
-The Python `requirements.txt` is for the planned AI/backend development workflow; it is not needed to run the current browser dashboard.
+Set `VITE_API_BASE_URL` in the environment if the backend uses a different address; local development defaults to `http://127.0.0.1:8000`.
+
+## Run Stage 1 perception
+
+Create/activate a Python 3.11 environment and install `requirements.txt`. Use the example model configuration or make a private copy to change the confidence threshold and device. `device: auto` selects CUDA when PyTorch reports it available and falls back to CPU.
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -e .
+safephase-perception --source data/samples/intersection-demo.mp4 --config config/model.example.yaml --output outputs/annotated.mp4 --jsonl outputs/perception.jsonl
+```
+
+For a webcam, use `--source 0`. The first run may download the configured YOLO checkpoint. Use only permitted video. Outputs are local and ignored by Git. The standalone CLI reports image-space tracks. Ground-plane position and metric velocity remain unavailable without valid calibration. The integrated backend additionally passes Stage 1 snapshots to the Stage 2 risk engine and can dispatch eligible MEDIUM/HIGH events to the optional advisory device.
+
+## Run the full test suite
+
+Install the test clients, then run all Stage 1–4 Python tests:
+
+```powershell
+python -m pip install pytest httpx
+python -m pytest
+npm run build
+```
+
+The serial tests use a mock device. To enable a physical serial port, set `HARDWARE_ENABLED=true` in the local `.env`, configure `config/hardware.example.yaml`, choose firmware GPIOs for the exact board, and follow `hardware/README.md`. No physical operation is claimed until tested.
 
 ## Repository map
 
 ```text
 Road-Safety-Hackathon/
 ├── .github/workflows/       # GitHub Pages build/deploy workflow
-├── src/                     # Current React dashboard and synthetic simulation
+├── src/                     # React dashboard and safephase Python packages
 │   └── components/
 ├── docs/                    # Technical documentation
 ├── config/                  # Example intersection/model configuration
 ├── schemas/                 # JSON message contracts
 ├── hardware/                # ESP32 tabletop wiring reference
 ├── simulation/              # Offline SUMO research notes
-├── backend/                 # Backend implementation guidance; code not yet included
+├── backend/                 # Existing backend planning notes
 ├── data/                    # Dataset handling notes; no private video included
-├── tests/                   # Test plan and guidance
+├── tests/                   # Perception unit tests and test guidance
 ├── demo/                    # Two-minute script and recording checklist
 ├── submission/              # Card 01 PDF, editable source and pitch deck
 ├── package.json             # Current dashboard dependencies and scripts
@@ -79,7 +129,7 @@ The project intentionally excludes facial recognition and number-plate recogniti
 ## Safety boundaries
 
 - This is a student demonstrator, not a certified collision-avoidance or traffic-control product.
-- The current dashboard is simulated and cannot prevent real collisions.
+- The dashboard displays backend data and unavailable states; it is not a validated collision-warning product and cannot prevent real collisions.
 - The warning display is an advisory tabletop prototype, not a legally approved roadside sign.
 - No public traffic signal or vehicle is controlled.
 - Any field recording requires permission and privacy safeguards. A real pilot would require authority approval, site assessment and engineering validation.

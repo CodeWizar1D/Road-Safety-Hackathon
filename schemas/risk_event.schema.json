@@ -58,10 +58,9 @@
     },
     "risk_level": {
       "enum": [
-        "ELEVATED",
-        "HIGH",
-        "CRITICAL",
-        "UNKNOWN"
+        "LOW",
+        "MEDIUM",
+        "HIGH"
       ]
     },
     "risk_confidence": {
@@ -80,6 +79,15 @@
         "number",
         "null"
       ]
+    },
+    "occupancy_intervals_s": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "number", "minimum": 0 },
+        "minItems": 2,
+        "maxItems": 2
+      }
     },
     "earliest_entry_s": {
       "type": [

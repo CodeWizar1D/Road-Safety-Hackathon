@@ -4,7 +4,7 @@
 
 SafePhase AI does **not** control public traffic signals or vehicles. The proposed intervention in the current idea is a local advisory warning (LED, buzzer or screen) for an approaching road user. Existing statutory signals remain unchanged.
 
-The current website's signal-phase panel is an illustrative browser animation. It is not connected to SUMO, TraCI or a real traffic controller. SUMO may be used later as an offline research tool to compare hypothetical pedestrian timing scenarios, but it is not an implemented feature in this repository.
+The integrated dashboard labels signal phase as unavailable and unconnected. Older illustrative signal components remain in the repository but are not rendered by the main app. SUMO may be used later as an offline research tool to compare hypothetical pedestrian timing scenarios, but it is not part of the integrated processing pipeline.
 
 ## 2. Why signal safety is documented
 

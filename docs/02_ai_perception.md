@@ -120,6 +120,16 @@ Report precision, recall and mAP where ground-truth boxes exist. Report IDF1/HOT
 
 Ultralytics documents AGPL-3.0 and Enterprise licensing options. For a public/open-source hackathon repository, review the AGPL terms and ensure the project's distribution model is compatible. A closed-source or commercial deployment may require a different licence. See the official [Ultralytics licence page](https://www.ultralytics.com/license).
 
-## 10. Current implementation status
+## 10. Implemented Stage 1 runner and current limits
 
-The selected detector, tracker, classes and data contract are defined. No detection accuracy or fixed-camera calibration result is claimed until the team runs the selected clips and records evidence.
+`src/safephase/perception.py` implements the local YOLO + persistent ByteTrack runner. It accepts an OpenCV video path or webcam index, loads thresholds/classes/device/tracker settings from `config/model.example.yaml`, writes optional annotated MP4 and per-frame JSONL snapshots, and maintains a rolling pixel-space footpoint history. IDs become confirmed after the configured update count and are marked lost after the configured stale timeout. `device: auto` resolves to CUDA when PyTorch reports CUDA available and CPU otherwise. Track IDs are session-local.
+
+Run after installing dependencies and the local package:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -e .
+safephase-perception --source data/samples/intersection-demo.mp4 --config config/model.example.yaml --output outputs/annotated.mp4 --jsonl outputs/perception.jsonl
+```
+
+The output's `ground_xy_m` and `velocity_xy_mps` are null. No calibration file is consumed, no risk calculation or backend/dashboard integration exists, and no accuracy, speed, GPU, webcam or real-video result is claimed. Unit tests use mocked inference and do not replace a run with an authorized sample clip.

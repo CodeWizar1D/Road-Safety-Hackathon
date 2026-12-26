@@ -1,0 +1,14 @@
+# Example values only. Select and wire pins for the actual ESP32 board.
+hardware:
+  serial_port: "COM5"
+  baud_rate: 115200
+  ack_timeout_seconds: 1.0
+  warning_duration_ms: 3000
+  repeat_cooldown_seconds: 2.0
+  device_id: "esp32-warning-01"
+
+firmware_pins:
+  # Set SAFEPHASE_LED_PIN in esp32_warning.ino before building firmware.
+  # Set SAFEPHASE_BUZZER_PIN or leave it at -1 to disable the optional buzzer.
+  warning_led_gpio: null
+  optional_buzzer_gpio: null
